@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NyrCode</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="app" id="app">
+
+  <!-- ── 标题栏 ───────────────────────────────────────────── -->
+  <header class="titlebar" id="titlebar">
+    <div class="tb-left">
+      <button class="tb-icon" id="btnToggleSidebar" title="切换侧边栏" aria-label="切换侧边栏">
+        <svg viewBox="0 0 16 16" width="15" height="15"><rect x="1.5" y="2.5" width="13" height="11" rx="2" fill="none" stroke="currentColor" stroke-width="1.2"/><line x1="6" y1="2.5" x2="6" y2="13.5" stroke="currentColor" stroke-width="1.2"/></svg>
+      </button>
+      <button class="tb-icon" id="btnBack" title="后退" aria-label="后退">
+        <svg viewBox="0 0 16 16" width="15" height="15"><polyline points="9.5,3.5 5.5,8 9.5,12.5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+      <button class="tb-icon" id="btnForward" title="前进" aria-label="前进">
+        <svg viewBox="0 0 16 16" width="15" height="15"><polyline points="6.5,3.5 10.5,8 6.5,12.5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+      <nav class="menubar" id="menubar">
+        <div class="menu" data-menu="file">
+          <button class="menu-trigger">文件</button>
+          <div class="menu-pop">
+            <button class="menu-item" data-action="new-chat">新建聊天<kbd>Ctrl N</kbd></button>
+            <button class="menu-item" data-action="open-project">打开项目…</button>
+            <button class="menu-item" data-action="add-project">添加本地项目…</button>
+            <button class="menu-item" data-action="export-chat">导出对话…</button>
+            <div class="menu-sep"></div>
+            <button class="menu-item" data-action="settings">设置…<kbd>Ctrl ,</kbd></button>
+            <div class="menu-sep"></div>
+            <button class="menu-item" data-action="quit">退出<kbd>Alt F4</kbd></button>
+          </div>
+        </div>
+        <div class="menu" data-menu="edit">
+          <button class="menu-trigger">编辑</button>
+          <div class="menu-pop">
+            <button class="menu-item" data-action="undo">撤销<kbd>Ctrl Z</kbd></button>
+            <button class="menu-item" data-action="redo">重做<kbd>Ctrl Y</kbd></button>
+            <div class="menu-sep"></div>
+            <button class="menu-item" data-action="cut">剪切</button>
+            <button class="menu-item" data-action="copy">复制</button>
+            <button class="menu-item" data-action="paste">粘贴</button>
+            <button class="menu-item" data-action="select-all">全选</button>
+          </div>
+        </div>
+        <div class="menu" data-menu="view">
+          <button class="menu-trigger">视图</button>
+          <div class="menu-pop">
+            <button class="menu-item" data-action="reload">重载界面</button>
+            <div class="menu-sep"></div>
+            <button class="menu-item" data-action="zoom-in">放大</button>
+            <button class="menu-item" data-action="zoom-out">缩小</button>
+            <button class="menu-item" data-action="zoom-reset">实际大小</button>
+            <div class="menu-sep"></div>
+            <button class="menu-item" data-action="toggle-sidebar">切换侧边栏</button>
+            <button class="menu-item" data-action="toggle-trace">切换执行追踪面板</button>
+            <div class="menu-sep"></div>
+            <button class="menu-item" data-action="devtools">开发者工具</button>
+          </div>
+        </div>
+        <div class="menu" data-menu="help">
+          <button class="menu-trigger">帮助</button>
+          <div class="menu-pop">
+            <button class="menu-item" data-action="docs">NyrCode 文档</button>
+            <button class="menu-item" data-action="shortcuts">快捷键</button>
+            <div class="menu-sep"></div>
+            <button class="menu-item" data-action="about">关于 NyrCode</button>
+          </div>
+        </div>
+      </nav>
+    </div>
+    <div class="tb-right" id="windowControls">
+      <button class="wc" id="wcMin" title="最小化"><svg viewBox="0 0 10 10" width="10" height="10"><line x1="0" y1="5" x2="10" y2="5" stroke="currentColor" stroke-width="1"/></svg></button>
+      <button class="wc" id="wcMax" title="最大化"><svg viewBox="0 0 10 10" width="10" height="10"><rect x="0.5" y="0.5" width="9" height="9" fill="none" stroke="currentColor" stroke-width="1"/></svg></button>
+      <button class="wc wc-close" id="wcClose" title="关闭"><svg viewBox="0 0 10 10" width="10" height="10"><path d="M0.5,0.5 L9.5,9.5 M9.5,0.5 L0.5,9.5" stroke="currentColor" stroke-width="1"/></svg></button>
+    </div>
+  </header>
+
+  <div class="body">
+
+    <!-- ── 左侧图标栏 ─────────────────────────────────────── -->    <nav class="rail" id="rail">
+      <div class="rail-top">
+        <button class="rail-btn rail-active" id="railHome" title="首页" aria-label="首页">
+          <svg viewBox="0 0 20 20" width="18" height="18"><path d="M3 8.2 L10 2.5 L17 8.2 V16.2 a1 1 0 0 1-1 1 H12.6 V11.6 H7.4 V17.2 H4 a1 1 0 0 1-1-1 Z" fill="currentColor"/></svg>
+        </button>
+        <button class="rail-btn" id="railTasks" title="任务" aria-label="任务">
+          <svg viewBox="0 0 20 20" width="17" height="17"><rect x="2.5" y="2.5" width="15" height="15" rx="3.5" fill="none" stroke="currentColor" stroke-width="1.5"/><polyline points="6.5,10 8.8,12.3 13.5,7.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <button class="rail-btn" id="railAuto" title="自动化" aria-label="自动化">
+          <svg viewBox="0 0 20 20" width="17" height="17"><circle cx="10" cy="10" r="7.5" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="10" y="14.2" text-anchor="middle" font-size="11" font-family="inherit" fill="currentColor">@</text></svg>
+        </button>
+        <button class="rail-btn" id="railMore" title="更多" aria-label="更多">
+          <svg viewBox="0 0 20 20" width="17" height="17"><circle cx="4.5" cy="10" r="1.4" fill="currentColor"/><circle cx="10" cy="10" r="1.4" fill="currentColor"/><circle cx="15.5" cy="10" r="1.4" fill="currentColor"/></svg>
+        </button>
+      </div>
+      <div class="rail-bottom">
+        <button class="rail-btn" id="railSettings" title="设置" aria-label="设置">
+          <svg viewBox="0 0 20 20" width="17" height="17"><circle cx="10" cy="10" r="2.8" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="10" cy="10" r="7" fill="none" stroke="currentColor" stroke-width="1.4" stroke-dasharray="2.6 3.1"/></svg>
+        </button>
+      </div>
+    </nav>
+
+    <!-- ── 侧边栏 ─────────────────────────────────────────── -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sb-head">
+        <button class="brand" id="brandBtn">
+          <span class="brand-mark"><img src="assets/icon-64.png" alt=""></span>
+          <span class="brand-name">NyrCode</span>
+          <svg class="brand-caret" viewBox="0 0 10 10" width="9" height="9"><polyline points="2.5,4 5,6.5 7.5,4" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <div class="sb-head-actions">
+          <span id="sbConn" title="后端连接状态"></span>
+          <button class="tb-icon" id="btnNotify" title="通知" aria-label="通知">
+            <svg viewBox="0 0 16 16" width="15" height="15"><path d="M8 2a4 4 0 0 0-4 4v2.2L2.8 10.2h10.4L12 8.2V6a4 4 0 0 0-4-4Z" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/><path d="M6.4 12.2a1.7 1.7 0 0 0 3.2 0" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>
+          </button>
+          <button class="tb-icon" id="btnSearch" title="搜索" aria-label="搜索">
+            <svg viewBox="0 0 16 16" width="15" height="15"><circle cx="7" cy="7" r="4.4" fill="none" stroke="currentColor" stroke-width="1.2"/><line x1="10.4" y1="10.4" x2="13.8" y2="13.8" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="sb-scroll">
+        <button class="new-chat" id="btnNewChat">
+          <svg viewBox="0 0 16 16" width="14" height="14"><path d="M11.6 2.4 3.6 3.1a1 1 0 0 0-.9 1l-.7 9.6a1 1 0 0 0 1 1.1l9.6-.7a1 1 0 0 0 1-.9l.7-9.6a1 1 0 0 0-1.1-1Z" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/><path d="M6 6.4 11 11.4M11 6.4 6 11.4" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>
+          <span>新聊天</span>
+        </button>
+
+        <div class="sb-section">
+          <div class="sb-label">
+            项目
+            <button class="sb-label-add" id="btnAddProject" title="添加本地项目" aria-label="添加本地项目">
+              <svg viewBox="0 0 16 16" width="13" height="13"><line x1="8" y1="3.5" x2="8" y2="12.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><line x1="3.5" y1="8" x2="12.5" y2="8" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+            </button>
+          </div>
+          <div id="projectTree"></div>
+          <button class="sb-more" id="btnExpandAll">展开显示</button>
+        </div>
+
+        <div class="sb-section">
+          <div class="sb-label">最近</div>
+          <div id="recentList"></div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- ── 主区域 ─────────────────────────────────────────── -->
+    <main class="main" id="main">
+      <div class="main-top">
+        <button class="tb-icon" id="btnTogglePanel" title="面板" aria-label="面板">
+          <svg viewBox="0 0 16 16" width="15" height="15"><rect x="2" y="3" width="12" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="1.2"/><line x1="10" y1="3" x2="10" y2="13" stroke="currentColor" stroke-width="1.2"/></svg>
+        </button>
+      </div>
+
+      <!-- 空状态 -->
+      <section class="welcome" id="welcome">
+        <div class="welcome-logo">
+          <img src="assets/icon-256.png" alt="NyrCode">
+        </div>
+        <h1 class="welcome-title" id="welcomeTitle">你想让我们在 travel 中构建什么？</h1>
+      </section>
+
+      <!-- 对话视图 -->
+      <section class="thread" id="thread" hidden>
+        <div class="thread-scroll" id="threadScroll"></div>
+      </section>
+
+      <!-- 输入区 -->
+      <div class="composer-wrap">
+        <div class="composer" id="composer">          <div class="ctx-row" id="ctxRow">
+            <button class="ctx-chip" id="ctxComputer">
+              <svg viewBox="0 0 16 16" width="13" height="13"><rect x="1.5" y="2.5" width="13" height="9" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.2"/><line x1="5.5" y1="14" x2="10.5" y2="14" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>
+              <span>此计算机</span>
+            </button>
+            <button class="ctx-chip" id="ctxProject">
+              <svg viewBox="0 0 16 16" width="13" height="13"><path d="M1.5 4.2a1 1 0 0 1 1-1h3.2l1.5 1.8h6.3a1 1 0 0 1 1 1v6.8a1 1 0 0 1-1 1H2.5a1 1 0 0 1-1-1Z" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/></svg>
+              <span id="ctxProjectName">travel</span>
+            </button>
+            <button class="ctx-chip ctx-more" id="ctxMore" title="更多上下文">
+              <svg viewBox="0 0 16 16" width="13" height="13"><circle cx="3.5" cy="8" r="1.1" fill="currentColor"/><circle cx="8" cy="8" r="1.1" fill="currentColor"/><circle cx="12.5" cy="8" r="1.1" fill="currentColor"/></svg>
+            </button>
+          </div>
+
+          <textarea id="input" class="input" rows="1" placeholder="随心输入"></textarea>
+
+          <div class="composer-bar">
+            <div class="bar-left">
+              <button class="pill-add" id="btnApproval" title="审批模式">
+                <svg viewBox="0 0 16 16" width="14" height="14"><line x1="8" y1="3" x2="8" y2="13" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><line x1="3" y1="8" x2="13" y2="8" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+                <span id="approvalLabel">请求批准</span>
+              </button>
+            </div>
+            <div class="bar-right">
+              <button class="model-btn" id="btnModel">
+                <span class="model-name" id="modelName">deepseek-flash</span>
+                <span class="model-effort" id="modelEffort">轻度</span>
+                <svg viewBox="0 0 10 10" width="9" height="9"><polyline points="2.5,4 5,6.5 7.5,4" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </button>
+              <button class="send-btn" id="btnSend" disabled title="发送" aria-label="发送">
+                <svg viewBox="0 0 16 16" width="15" height="15"><path d="M8 12.5V4M4.2 7.4 8 3.4l3.8 4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+    <!-- ── 右侧追踪面板 ─────────────────────────────────── -->
+    <aside class="trace" id="tracePanel">
+      <div class="trace-head">
+        <span class="trace-title">执行追踪</span>
+        <button class="tb-icon" id="btnCloseTrace" title="收起" aria-label="收起追踪面板">
+          <svg viewBox="0 0 16 16" width="15" height="15"><polyline points="4,4 12,12 M12,4 4,12" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
+        </button>
+      </div>
+
+      <!-- 当前步骤 -->
+      <div class="trace-current" id="traceCurrent">
+        <div class="tc-head">
+          <span class="tc-spinner" id="tcSpinner"></span>
+          <span class="tc-step" id="tcStep">待机中</span>
+        </div>
+        <div class="tc-detail" id="tcDetail">等待下一条指令</div>
+        <div class="tc-meta">
+          <div class="tc-meta-item">
+            <span class="tc-meta-k">已用时</span>
+            <span class="tc-meta-v" id="tcElapsed">0.0s</span>
+          </div>
+          <div class="tc-meta-item">
+            <span class="tc-meta-k">预计剩余</span>
+            <span class="tc-meta-v" id="tcEta">—</span>
+          </div>
+          <div class="tc-meta-item">
+            <span class="tc-meta-k">迭代轮次</span>
+            <span class="tc-meta-v" id="tcTurn">0</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Token 用量 -->
+      <div class="trace-block">
+        <div class="trace-block-head">
+          <span>Token 用量</span>
+          <span class="trace-block-sub" id="tokenTotal">0</span>
+        </div>
+        <div class="token-bar" id="tokenBar">
+          <div class="tok tok-in" id="tokIn" style="width:0%"></div>
+          <div class="tok tok-out" id="tokOut" style="width:0%"></div>
+        </div>
+        <div class="token-legend">
+          <span class="lg lg-in"><i></i>输入 <b id="tokenIn">0</b></span>
+          <span class="lg lg-out"><i></i>输出 <b id="tokenOut">0</b></span>
+          <span class="lg lg-ctx"><i></i>上下文 <b id="tokenCtx">0%</b></span>
+        </div>
+      </div>
+
+      <!-- Trace 路径 -->
+      <div class="trace-block">
+        <div class="trace-block-head">
+          <span>Trace 路径</span>
+          <span class="trace-block-sub" id="traceCount">0 步</span>
+        </div>
+        <ol class="trace-list" id="traceList"></ol>
+      </div>
+
+      <!-- 工具调用 -->
+      <div class="trace-block">
+        <div class="trace-block-head">
+          <span>工具调用</span>
+          <span class="trace-block-sub" id="toolCount">0 次</span>
+        </div>
+        <div class="tool-list" id="toolList"></div>
+      </div>
+    </aside>
+  </div>
+
+  <!-- 弹出层 -->
+  <div class="pop" id="modelPop" hidden>
+    <div class="pop-title">模型</div>
+    <div id="modelList"></div>
+  </div>
+
+  <div class="pop" id="approvalPop" hidden>
+    <div class="pop-title">审批模式</div>
+    <button class="pop-item" data-mode="请求批准"><span class="pop-item-main">请求批准</span><span class="pop-item-sub">每次写操作都问</span></button>
+    <button class="pop-item" data-mode="自动接受"><span class="pop-item-main">自动接受</span><span class="pop-item-sub">写操作免确认</span></button>
+    <button class="pop-item" data-mode="计划模式"><span class="pop-item-main">计划模式</span><span class="pop-item-sub">只读探索</span></button>
+  </div>
+
+  <div class="pop" id="ctxPop" hidden>
+    <div class="pop-title">上下文</div>
+    <div id="ctxPopItems"></div>
+  </div>
+
+  <!-- 打开项目对话框 -->
+  <div class="modal-backdrop" id="projModal" hidden>
+    <div class="modal">
+      <div class="modal-head">
+        <span class="modal-title" id="projTitle">打开项目</span>
+        <button class="tb-icon" id="projClose" title="关闭" aria-label="关闭">
+          <svg viewBox="0 0 16 16" width="15" height="15"><polyline points="4,4 12,12 M12,4 4,12" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
+        </button>
+      </div>
+      <div class="modal-path" id="projPath"></div>
+      <div class="proj-jump">
+        <input type="text" class="proj-jump-input" id="projJumpInput" placeholder="粘贴绝对路径直达，如 D:\program\java\NyrCode" spellcheck="false">
+        <button class="modal-btn" id="projJump">转到</button>
+      </div>
+      <div class="modal-list" id="projList"></div>
+      <div class="modal-bar">
+        <button class="modal-btn" id="projUp">上一级</button>
+        <div class="modal-bar-right">
+          <button class="modal-btn" id="projBrowse" title="调用系统文件管理器选择目录">浏览…</button>
+          <button class="modal-btn modal-btn-primary" id="projOpen">打开此目录</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 通用信息对话框（文档 / 快捷键 / 关于 / 通知） -->
+  <div class="modal-backdrop" id="infoModal" hidden>
+    <div class="modal modal-info">
+      <div class="modal-head">
+        <span class="modal-title" id="infoTitle">标题</span>
+        <button class="tb-icon" id="infoClose" title="关闭" aria-label="关闭">
+          <svg viewBox="0 0 16 16" width="15" height="15"><polyline points="4,4 12,12 M12,4 4,12" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
+        </button>
+      </div>
+      <div class="modal-body" id="infoBody"></div>
+      <div class="modal-bar">
+        <button class="modal-btn modal-btn-primary" id="infoOk">知道了</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 搜索面板 -->
+  <div class="modal-backdrop" id="searchModal" hidden>
+    <div class="modal modal-search">
+      <div class="modal-head">
+        <span class="modal-title">搜索会话</span>
+        <button class="tb-icon" id="searchClose" title="关闭" aria-label="关闭">
+          <svg viewBox="0 0 16 16" width="15" height="15"><polyline points="4,4 12,12 M12,4 4,12" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
+        </button>
+      </div>
+      <input type="text" class="search-input" id="searchInput" placeholder="输入关键词过滤会话…">
+      <div class="modal-list" id="searchResults"></div>
+    </div>
+  </div>
+
+  <!-- 侧边栏右键菜单（项目 / 会话的重命名与删除） -->
+  <div class="ctx-menu" id="ctxMenu" hidden>
+    <button class="ctx-menu-item" id="ctxMenuRename">重命名</button>
+    <div class="ctx-menu-sep"></div>
+    <button class="ctx-menu-item ctx-menu-danger" id="ctxMenuDelete">删除</button>
+  </div>
+
+  <!-- 删除确认 -->
+  <div class="modal-backdrop" id="confirmModal" hidden>
+    <div class="modal modal-confirm">
+      <div class="modal-head">
+        <span class="modal-title" id="confirmTitle">确认删除</span>
+      </div>
+      <div class="modal-body" id="confirmBody"></div>
+      <div class="modal-bar">
+        <div class="modal-bar-right">
+          <button class="modal-btn" id="confirmCancel">取消</button>
+          <button class="modal-btn modal-btn-danger" id="confirmOk">删除</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 轻提示容器：所有操作都给可见反馈，避免「点了不动」 -->
+  <div id="toastWrap" class="toast-wrap" aria-live="polite"></div>
+</div>
+
+<script src="bridge.js"></script>
+<script src="trace.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
