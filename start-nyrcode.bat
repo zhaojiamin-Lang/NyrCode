@@ -1,0 +1,6 @@
+@echo off
+cd /d "D:\program\java\NyrCode"
+echo [1/2] Opening IntelliJ IDEA with NyrCode project...
+start "" "D:\app\IJ\IntelliJ IDEA 2024.3\bin\idea64.exe" "D:\program\java\NyrCode"
+echo [2/2] Starting NyrCode (java -jar build/libs/nyrcode.jar) ...
+start "NyrCode" cmd /k java -jar "D:\program\java\NyrCode\build\libs\nyrcode.jar"

@@ -1,0 +1,53 @@
+# ── 构建产物 ──────────────────────────────────────────────
+build/
+.gradle/
+*.jar
+# 例外：Gradle Wrapper 是构建必需件，必须入库，否则新克隆无法构建
+!gradle/wrapper/gradle-wrapper.jar
+*.zip
+out/
+target/
+
+# ── IDE ───────────────────────────────────────────────────
+.idea/
+*.iml
+.vscode/
+.settings/
+
+# ── 运行时数据（含本地 API Key，绝不提交）──────────────────
+.nyrcode/
+
+# ── WorkBuddy 相关（工作记忆与报告，不上传）─────────────────
+.workbuddy/
+**/.workbuddy/
+CLAUDE.md
+**/CLAUDE.md
+desktop/版本校验报告.md
+
+# ── Markdown 文档（不入库）─────────────────────────────────
+*.md
+
+# ── 本机验证脚本（含本机绝对路径，不可移植）─────────────────
+desktop/verify.sh
+desktop/verify-parity.sh
+
+# ── Node ──────────────────────────────────────────────────
+node_modules/
+**/node_modules/
+npm-debug.log*
+yarn-error.log*
+.npm/
+
+# ── 截图与临时产物 ─────────────────────────────────────────
+desktop/shot-*.png
+desktop/preview*.png
+*.log
+
+# ── 备份目录（本机开发用的版本快照）─────────────────────────
+_backup/
+sessions-*/
+
+# ── 本地环境 ──────────────────────────────────────────────
+.env
+.env.local
+*.local
